@@ -4,10 +4,11 @@
 //! code hash. The keychain keeps that requirement in each item's access list when the
 //! person clicks "Always Allow", and every release is a new program to it: after each
 //! upgrade, every item `iohr` reads asks for the password again. With
-//! `upgrade_sign_identity` (or [`ENV`]) set, the install signs the new binary with a
+//! `upgrade_sign_identity` (or [`ENV`]) unset or set, the install signs the new binary with a
 //! certificate from this Mac's keychain and the fixed identifier [`IDENTIFIER`] before it
 //! checks and renames it, so the requirement (identifier and certificate) stays the same
-//! from one release to the next.
+//! from one release to the next. Unset is [`SignWith::AutoIfAny`]: a Mac without a
+//! signing identity keeps the release's signature without a word.
 //!
 //! A binary that is already signed with a certificate is left as it is. Signing never
 //! fails an install: on any failure the ad-hoc binary goes on and the caller says why,
@@ -36,9 +37,13 @@ const AUTO_KINDS: [&str; 2] = ["Developer ID Application:", "Apple Development:"
 /// What `upgrade_sign_identity` says.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) enum SignWith {
-    /// Unset, empty or `-`: the release's own signature stays.
-    #[default]
+    /// `-` (or an empty value): the release's own signature stays.
     Off,
+    /// Unset (the default): `auto` when the keychain holds an identity it takes; with none,
+    /// the release's own signature stays and nothing is said, so a Mac without a
+    /// certificate sees no note on every upgrade.
+    #[default]
+    AutoIfAny,
     /// `auto`: the first valid Developer ID Application identity, else the first Apple
     /// Development one.
     Auto,
@@ -63,6 +68,7 @@ impl fmt::Display for SignWith {
         match self {
             Self::Off => f.write_str("off"),
             Self::Auto => f.write_str("auto"),
+            Self::AutoIfAny => f.write_str("auto if an identity is there"),
             Self::Named(n) => f.write_str(n),
         }
     }
@@ -224,7 +230,7 @@ pub(crate) fn sign(path: &Path, with: &SignWith, tools: &dyn Tools) -> Outcome {
     let (identity, name) = match with {
         SignWith::Off => return Outcome::Off,
         SignWith::Named(n) => (n.clone(), n.clone()),
-        SignWith::Auto => {
+        SignWith::Auto | SignWith::AutoIfAny => {
             let listing = match tools.run(
                 SECURITY,
                 &[
@@ -246,6 +252,7 @@ pub(crate) fn sign(path: &Path, with: &SignWith, tools: &dyn Tools) -> Outcome {
             };
             match pick(&listing) {
                 Some(i) => (i.hash, i.name),
+                None if *with == SignWith::AutoIfAny => return Outcome::Off,
                 None => {
                     return Outcome::Kept(
                         "the keychain holds no Developer ID Application or Apple Development \
@@ -389,8 +396,26 @@ mod tests {
             SignWith::parse("Apple Development: Someone (ABC123)"),
             SignWith::Named("Apple Development: Someone (ABC123)".into())
         );
-        assert_eq!(SignWith::default(), SignWith::Off);
+        assert_eq!(SignWith::default(), SignWith::AutoIfAny);
         assert_eq!(SignWith::Off.to_string(), "off");
+    }
+
+    #[test]
+    fn unset_signs_when_an_identity_is_there_and_is_quiet_when_none_is() {
+        let tools = Fake::new(vec![ran(true, AD_HOC), ran(true, BOTH), ran(true, "")]);
+        assert_eq!(
+            sign(Path::new("/tmp/x"), &SignWith::AutoIfAny, &tools),
+            Outcome::Signed("Developer ID Application: Someone (TEAM)".into())
+        );
+        let none = Fake::new(vec![
+            ran(true, AD_HOC),
+            ran(true, "     0 valid identities found\n"),
+        ]);
+        assert_eq!(
+            sign(Path::new("/tmp/x"), &SignWith::AutoIfAny, &none),
+            Outcome::Off
+        );
+        assert_eq!(none.programs(), ["/usr/bin/codesign", "/usr/bin/security"]);
     }
 
     #[test]

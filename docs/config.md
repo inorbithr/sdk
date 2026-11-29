@@ -440,7 +440,7 @@ automatic upgrade is checked are in [SECURITY.md, "The runner"](../SECURITY.md#t
 | `auto_upgrade` | true or false | true | `run`: look for a newer `iohr` release and install it (below); `--no-auto-upgrade` turns it off for one run |
 | `upgrade_interval_minutes` | 5 to 10080 | 60 | `run`: minutes between looks for a newer release |
 | `upgrade_restart` | `exec` or `exit` | `exec` | `run`: how the runner starts the new binary (below) |
-| `upgrade_sign_identity` | `auto`, a code-signing identity, or `-` | not set (off) | `run` and `iohr upgrade`, macOS only: sign each new `iohr` with this identity before it is installed (below); `IOHR_SIGN_IDENTITY` wins over it |
+| `upgrade_sign_identity` | `auto`, a code-signing identity, or `-` | not set: `auto` when the keychain holds an identity, else off | `run` and `iohr upgrade`, macOS only: sign each new `iohr` with this identity before it is installed (below); `IOHR_SIGN_IDENTITY` wins over it |
 | `user_units` | user service unit names (`<name>.service`) | not set | `run`: the only units an approved `systemd.user-restart` may restart; unset or empty, every one is refused before it starts |
 | `core_checkout` | an absolute path to a core checkout (it holds `mise.toml`) | not set | `run`: where an approved `build.sweep-targets` runs `mise run target:sweep` or `target:guard`, and where an approved `agent.install-checks` reads core's check files with `git` and `disk.prune` with the target `host` runs `mise run host:prune`; unset, every sweep and install is refused before it starts |
 | `claude_auth` | `api`, `plan` or `any` | `api` | `register` and `run`: how `claude` may sign in for a turn: `api` takes only an Anthropic API key (`iohr runner api-key set`); `plan` takes only your own Claude plan, for personal use only (below), and leaves a stored key unused; `any` allows either. A server policy can narrow it, never widen it |
@@ -579,16 +579,18 @@ reads `auto_upgrade`, `upgrade_interval_minutes`, `upgrade_restart` and
 
 On macOS the keychain ties an "Always Allow" grant to the signature of the program it
 was given to. A released `iohr` is signed ad hoc, so that signature is the binary's own
-hash, and every upgrade makes macOS ask for the keychain password again. With
-`upgrade_sign_identity` set, `iohr upgrade` and the runner sign the new binary with that
+hash, and every upgrade would make macOS ask for the keychain password again. So
+`iohr upgrade` and the runner sign the new binary with the `upgrade_sign_identity`
 identity and the fixed identifier `hr.inorbit.iohr` before its `--version` check and
 before it replaces the old file. The signature then names the identifier and the
 certificate, which stay the same from one release to the next, so the grant holds: the
 first signed install asks once more, the next ones do not. `auto` takes the first valid
 `Developer ID Application` identity that `security find-identity -v -p codesigning`
 lists, else the first `Apple Development` one; any other value names an identity as
-`codesign --sign` takes it; not set, empty or `-` signs nothing. `IOHR_SIGN_IDENTITY`
-takes the same values and wins over both tables. Only a binary signed ad hoc or not at
+`codesign --sign` takes it; empty or `-` signs nothing. Not set works as `auto` when the
+keychain holds such an identity and signs nothing, without a note, when it holds none
+(before 2026-11-29 not set meant off). `IOHR_SIGN_IDENTITY` takes the same values and
+wins over both tables. Only a binary signed ad hoc or not at
 all is signed; one already signed with a certificate is installed as released. A
 signature that fails, takes more than 30 seconds, or leaves a binary that does not run
 keeps the release as downloaded and prints one note; the upgrade never fails because of
