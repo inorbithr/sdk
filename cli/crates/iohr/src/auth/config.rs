@@ -562,7 +562,8 @@ pub struct RunnerConfig {
     /// On macOS, the identity an upgrade signs the new binary with when the release is
     /// signed ad hoc, so the keychain's "Always Allow" holds from one release to the next:
     /// `auto` (the first Developer ID Application identity, else the first Apple
-    /// Development one), a name or SHA-1 hash `codesign` takes, or `-` (off, the default).
+    /// Development one), a name or SHA-1 hash `codesign` takes, or `-` (off). Unset is
+    /// `auto` when the keychain holds such an identity, else off.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub upgrade_sign_identity: Option<String>,
     /// The only user service units (`<name>.service`) an approved `systemd.user-restart`

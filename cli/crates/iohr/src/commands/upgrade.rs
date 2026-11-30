@@ -8,8 +8,8 @@
 //!   more: the GitHub attestations of the archive are verified in process by
 //!   [`crate::ext::trust::verify_iohr_release`], the verifier extensions use, so no
 //!   `gh` is needed and the check never skips. The binary is replaced atomically. On
-//!   macOS, with `upgrade_sign_identity` set, an ad-hoc release is signed with that
-//!   identity before it is checked and renamed, so the keychain's grant holds ([`sign`]).
+//!   macOS, an ad-hoc release is signed with the `upgrade_sign_identity` identity (unset:
+//!   the first one the keychain holds, if any) before it is checked and renamed, so the keychain's grant holds ([`sign`]).
 //! - APT and everything else: prints what to run.
 //!
 //! `--check` only says whether a newer release exists and what would run.

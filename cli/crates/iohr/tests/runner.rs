@@ -1291,7 +1291,7 @@ async fn config_show_names_the_upgrade_settings_and_the_flag_turns_it_off() {
     );
     assert_eq!(
         v["upgrade_sign_identity"],
-        json!({"value": "off", "source": "default"})
+        json!({"value": "auto if an identity is there", "source": "default"})
     );
     add_to_config(
         dir.path(),

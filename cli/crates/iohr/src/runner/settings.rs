@@ -485,7 +485,7 @@ fn max_gb_of(
 }
 
 /// `upgrade_sign_identity`: `IOHR_SIGN_IDENTITY`, then the profile's table, then
-/// `[runner]`, then off. Every value is taken (`-` is off, `auto` picks, the rest is a
+/// `[runner]`, then `auto` when this Mac holds an identity (off with none). Every value is taken (`-` is off, `auto` picks, the rest is a
 /// name `codesign` is asked for), so it never stops a runner or an upgrade.
 pub(crate) fn upgrade_sign_of(
     env: Option<&str>,
@@ -500,7 +500,7 @@ pub(crate) fn upgrade_sign_of(
     }
     pick(None, profile, file, |c| c.upgrade_sign_identity.clone()).map_or(
         Setting {
-            value: SignWith::Off,
+            value: SignWith::AutoIfAny,
             source: Source::Default,
         },
         |s| Setting {
@@ -846,12 +846,12 @@ mod tests {
     }
 
     #[test]
-    fn signing_is_off_unless_set_and_the_variable_beats_the_tables() {
+    fn signing_is_auto_if_any_unless_set_and_the_variable_beats_the_tables() {
         let e = resolve(&RunnerConfig::default(), None, &Flags::default()).unwrap();
         assert_eq!(
             e.upgrade_sign,
             Setting {
-                value: SignWith::Off,
+                value: SignWith::AutoIfAny,
                 source: Source::Default
             }
         );

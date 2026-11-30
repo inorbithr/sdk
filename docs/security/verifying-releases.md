@@ -86,7 +86,8 @@ provenance agreeing with the certificate; one constant in
 `cli/crates/iohr/src/ext/trust.rs` holds the values, and a test holds the installers to
 it. Releases before 1.0 are marked pre-release.
 
-On macOS with `upgrade_sign_identity` set ([`config.md`](../config.md) section 4.3),
+On macOS with a code-signing identity in the keychain (`upgrade_sign_identity`,
+[`config.md`](../config.md) section 4.3),
 `iohr upgrade` and the runner check the archive as above and then sign the binary with
 your own code-signing identity, so the installed file differs from the one in the archive
 by its signature. Verify the archive, not the installed file.

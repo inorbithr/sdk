@@ -191,9 +191,10 @@ runner behaves around an upgrade.
 | After a failure | The old version keeps running; the wait backs off from 5 minutes, doubling, up to 6 hours, and never longer than the interval |
 | Restart | `exec` of the same path, or exit 75 for a launchd or systemd supervisor with `upgrade_restart = "exit"` |
 
-On macOS, `upgrade_sign_identity = "auto"` (or `IOHR_SIGN_IDENTITY`) signs each new binary
-with a code-signing identity from your keychain, so a keychain "Always Allow" grant holds
-across upgrades. It is off by default. A build from a checkout gets the same signature with
+On macOS the runner and `iohr upgrade` sign each new binary with a code-signing identity
+from your keychain, so a keychain "Always Allow" grant holds across upgrades. This is the
+default when the keychain holds an identity; `upgrade_sign_identity = "-"` (or
+`IOHR_SIGN_IDENTITY=-`) turns it off, and a name picks one identity. A build from a checkout gets the same signature with
 `mise run cli:preview-install` (macOS, installs `iohr-preview`).
 
 The keys and their limits: [docs/config.md](../../docs/config.md), section 4.3.
