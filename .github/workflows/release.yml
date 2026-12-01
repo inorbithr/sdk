@@ -88,7 +88,7 @@ jobs:
       iohr_version: ${{ steps.rp.outputs['cli--version'] }}
     steps:
       # A GitHub App token, so the release PR triggers CI (the default token cannot).
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
@@ -147,7 +147,7 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event_name == 'workflow_dispatch' && (inputs.python_tag || inputs.typescript_tag) || github.sha }}
       # The toolchains examples.toml runs; Swift is Xcode's, already on the runner.
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: "go rust node pnpm python uv dotnet java maven"
@@ -217,7 +217,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.go_tag }}
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: "go go:github.com/CycloneDX/cyclonedx-gomod/cmd/cyclonedx-gomod cyclonedx"
@@ -260,7 +260,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.rust_tag }}
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: "rust cargo-binstall cargo:cargo-cyclonedx cyclonedx"
@@ -314,7 +314,7 @@ jobs:
         env:
           TAG: ${{ needs.release-please.outputs.ts_tag || inputs.typescript_tag }}
         run: '[[ "$TAG" =~ ^typescript/v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || { echo "not a typescript release tag: $TAG" >&2; exit 1; }'
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: "node pnpm cyclonedx"
@@ -380,7 +380,7 @@ jobs:
         env:
           TAG: ${{ needs.release-please.outputs.ui_tag }}
         run: '[[ "$TAG" =~ ^ui/v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.]+)?$ ]] || { echo "not a ui release tag: $TAG" >&2; exit 1; }'
-      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           install_args: "node pnpm cyclonedx"
           cache: false
@@ -420,7 +420,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.py_tag }}
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: "python uv cyclonedx"
@@ -537,7 +537,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.iohr_tag }}
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: "rust cargo-binstall cargo:cargo-cyclonedx cyclonedx"
@@ -614,7 +614,7 @@ jobs:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.iohr_tag }}
       # Only mise itself: the installers need nothing but the runner's shell.
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install: false
@@ -647,7 +647,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.iohr_tag }}
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install: false
@@ -657,7 +657,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.release-please.outputs.iohr_tag }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir dist/cli
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
@@ -691,12 +691,12 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.iohr_tag }}
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install: false
           cache: false
-      - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
@@ -732,7 +732,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.iohr_tag }}
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install: false
@@ -770,7 +770,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.release-please.outputs.iohr_tag }}
-      - uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
         with:
           cache_save: ${{ github.ref == 'refs/heads/main' }}
           install_args: "uv"
