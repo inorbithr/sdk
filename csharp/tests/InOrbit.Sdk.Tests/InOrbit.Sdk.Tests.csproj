@@ -11,11 +11,11 @@
     <NoWarn>$(NoWarn);CA1707;CA2007;CA1515</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
-    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.1" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
     <!-- Reads conformance/vectors; tests only. -->
-    <PackageReference Include="YamlDotNet" Version="18.1.0" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/InOrbit.Sdk/InOrbit.Sdk.csproj" />
