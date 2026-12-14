@@ -43,16 +43,16 @@ html5ever = "0.40"
 markup5ever_rcdom = "0.40"
 # One JSON Schema validator for the CLI (RFC 0234), pinned exactly. No default features: no
 # network resolver and no TLS, `$ref`s are served from memory.
-jsonschema = { version = "=0.63.0", default-features = false }
+jsonschema = { version = "=0.64.1", default-features = false }
 regex = { version = "1", default-features = false, features = ["std", "perf", "unicode-perl"] }
 # Held at 0.8: typify's API takes schemars 0.8 types (`RootSchema`); see the `ignore` in
 # .github/dependabot.yml. Moves to 1.x with typify (oxidecomputer/typify#886).
 schemars = "0.8"
 rustix = { version = "1", default-features = false, features = ["std", "event", "process", "pty", "termios", "fs", "stdio"] }
 semver = "1"
-sigstore-verify = { version = "0.15", default-features = false, features = ["aws-lc-rs"] }
+sigstore-verify = { version = "0.18", default-features = false, features = ["aws-lc-rs"] }
 syn = { version = "3", features = ["full"] }
-typify = "0.8"
+typify = "0.10"
 cliclack = "0.5"
 indicatif = "0.18"
 console = "0.16"
